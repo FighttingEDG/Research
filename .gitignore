@@ -1,0 +1,15 @@
+# Quartz 源码（独立项目，不属于资料库）
+quartz/
+
+# 系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo

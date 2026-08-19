@@ -1,12 +1,11 @@
 # HANDOFF / 资料库交接文档
 
-> 最后更新：2026-08-14
 > 最后更新：2026-08-18
 > 下次接手时先读本文件、[总目录.md](总目录.md) 和 [研究方法与证据规则.md](研究方法与证据规则.md)。
 
 ## 1. 仓库定位
 
-这是一个以“学术证据”为核心的金融、健康、政治中文研究资料库，不是新闻汇编或观点汇总。每条关键结论都必须回到可查证文献，并按 A/B/C/D 分级。
+这是一个以"学术证据"为核心的金融、健康、政治中文研究资料库，不是新闻汇编或观点汇总。每条关键结论都必须回到可查证文献，并按 A/B/C/D 分级。
 
 当前规模：
 
@@ -21,9 +20,9 @@
 - 只使用学术界已证实来源；非专业网页不作为关键结论来源。
 - 关键结论必须记录来源编号、证据等级、效应量、限制。
 - 文件名必须使用中文；内部 Markdown 链接必须保持有效。
-- 专业术语在“每个专题文件内首次出现处”解释，格式为“一句话 + 贴近中国生活的例子”。
+- 专业术语在"每个专题文件内首次出现处"解释，格式为"一句话 + 贴近中国生活的例子"。
 - 不新增全局术语词典；总览和速查表只做导航。
-- 金融、政治历史时间线只记录已发生事实，不写“未来会怎样”“可能预示”等推导。
+- 金融、政治历史时间线只记录已发生事实，不写"未来会怎样""可能预示"等推导。
 - 不修改现有研究结论、来源编号和证据等级，除非用户明确要求。
 
 ## 3. 当前目录结构
@@ -73,8 +72,8 @@ Research/
 ### 资料库基础
 
 - 建立总目录、证据规则、检索日志、各领域总览和证据速查表。
-- 建立金融、健康、政治三套来源登记表，并维护“结论编号 → 来源编号”映射。
-- 所有专题文档统一使用“一页纸结论、关键证据、未解决与争议、可落地结论”结构。
+- 建立金融、健康、政治三套来源登记表，并维护"结论编号 → 来源编号"映射。
+- 所有专题文档统一使用"一页纸结论、关键证据、未解决与争议、可落地结论"结构。
 
 ### 术语解释
 
@@ -84,21 +83,21 @@ Research/
 
 ### 历史事件与时间线
 
-- 12 个金融/政治专题都有“历史事件与时间线”小节。
+- 12 个金融/政治专题都有"历史事件与时间线"小节。
 - 全部时间线包含五列：时间、地点/市场、事件、与本文证据的关系、可查证线索。
 - 金融 01–03 和 04–06 已补齐可查证线索；政治 01–06 已补齐。
 - 时间线只记录公开可查证事件，不推导未来。
 
 ### 可查证渠道
 
-- 6 个金融专题都新增“数据来源与可查证渠道”。
-- 6 个政治专题都新增“关键数据库说明”。
-- 证据规则新增“历史事件记录规则”和“可查证渠道规则”。
+- 6 个金融专题都新增"数据来源与可查证渠道"。
+- 6 个政治专题都新增"关键数据库说明"。
+- 证据规则新增"历史事件记录规则"和"可查证渠道规则"。
 
 ### 健康专题扩展
 
-- 新增“07_食品添加剂与配料表”，包含添加剂分组证据和“常见食品添加剂快速表”。
-- 新增“08_健身后拉伸与恢复”，以 Cochrane、系统综述和 Meta 分析为基准，回答“健身后要不要拉伸”。
+- 新增"07_食品添加剂与配料表"，包含添加剂分组证据和"常见食品添加剂快速表"。
+- 新增"08_健身后拉伸与恢复"，以 Cochrane、系统综述和 Meta 分析为基准，回答"健身后要不要拉伸"。
 - 健身后拉伸核心结论：拉伸不能临床显著减轻延迟性肌肉酸痛，不能显著加速力量/表现恢复；规律拉伸训练可提高关节活动度；防伤证据不一致。
 
 ## 5. 编号现状
@@ -113,7 +112,7 @@ Research/
 新增来源时必须同时更新：
 
 1. `来源库/来源登记表.md` 的来源表。
-2. 来源表末尾的“结论编号 → 来源编号”映射。
+2. 来源表末尾的"结论编号 → 来源编号"映射。
 3. `证据速查表.md` 对应行。
 4. 专题文档中的引用编号。
 
@@ -145,16 +144,16 @@ rg -n "H-06[2-9]|H-80[1-5]" 健康/08_健身后拉伸与恢复/主题说明.md
 
 ## 7. 建议的下一步
 
-- 金融：按历史事件建立“危机案例库”，例如大萧条、亚洲金融危机、2008、2015 A 股，只列事实和证据关系。
-- 政治：按 GSDB、ACLED、V-Dem 建立“制裁案例库”和“制度变迁案例库”。
-- 健康：为 01–06 补充更细的“证据细则页”，例如把地中海饮食、步数、睡眠、戒烟拆成独立文件。
-- 健康 07：可继续补充“配料表实战示例”，但必须保留证据编号和来源登记。
+- 金融：按历史事件建立"危机案例库"，例如大萧条、亚洲金融危机、2008、2015 A 股，只列事实和证据关系。
+- 政治：按 GSDB、ACLED、V-Dem 建立"制裁案例库"和"制度变迁案例库"。
+- 健康：为 01–06 补充更细的"证据细则页"，例如把地中海饮食、步数、睡眠、戒烟拆成独立文件。
+- 健康 07：可继续补充"配料表实战示例"，但必须保留证据编号和来源登记。
 - 所有后续专题都必须更新总目录、领域总览、证据速查表、来源登记表和本交接文档。
 
 ## 8. 注意事项
 
 - 工作区可能包含用户自行产生的未提交改动；不要用 `git reset` 或 `git checkout` 回退。
-- 不要为了“看起来完整”而把 C/D 级证据写成 A 级。
+- 不要为了"看起来完整"而把 C/D 级证据写成 A 级。
 - 不要在时间线里加入预测语言。
 - 添加新文件时保持中文文件名和 Markdown 链接风格。
 
@@ -171,108 +170,27 @@ rg -n "H-06[2-9]|H-80[1-5]" 健康/08_健身后拉伸与恢复/主题说明.md
 - 二级域名：`https://quartz.mywill.fit`
 - 通过 Nginx 反向代理到 Quartz 生成的静态网站目录
 
-### 服务器现状（截至 2026-08-18）
+### 服务器信息（Mac Mini）
 
-- Quartz 已 clone 到服务器：`/Users/yuhongyang/produc/quartz`
-- 已切换到 `v5.0.0` 分支
-- 已执行 `npm i`，依赖安装完成
-- 还未执行 `npx quartz create`（步骤 3）
-- 还未建符号链接指向 Research 文件夹
-- 还未配置 Nginx 和 GitHub Webhook
+- 服务器是 Mac Mini，不是本地电脑；所有服务器操作需要用户在 Mac Mini 终端手动执行
+- Quartz 路径：`/Users/yuhongyang/produc/quartz`
+- Research 文件夹在服务器上的路径：`/Users/yuhongyang/produc/Research`
+- 配置文件名：`quartz.config.default.yaml`（Quartz v5 用 YAML，不是 TS）
 
-### 待完成步骤
+### 服务器已完成步骤
 
-1. 在 GitHub 创建仓库，把本地 Research 推上去
-2. 服务器上执行 `npx quartz create`，选 Blank 模板，填域名 `quartz.mywill.fit`
-3. 建符号链接：`ln -s /服务器上Research的完整路径 /Users/yuhongyang/produc/quartz/content`
-4. 改 `quartz.config.ts` 中 `baseUrl` 为 `"quartz.mywill.fit"`
-5. `npx quartz build --serve` 本地预览确认效果
-6. 配置 Nginx，把 `quartz.mywill.fit` 指向 Quartz 生成的 `public/` 目录
-7. 在 GitHub 仓库设置 Webhook，POST 到服务器的一个接收脚本
-8. 服务器上写一个 webhook 接收脚本：收到通知后自动 `git pull && npx quartz build`
-9. 测试完整流程：本地 push → 网站自动更新
+- [x] Quartz 已 clone，切到 `v5.0.0` 分支，`npm i` 已执行
+- [x] `npx quartz create` 已执行（选了 Blank 模板）
+- [x] 符号链接已建：`content/Research -> /Users/yuhongyang/produc/Research`
+- [x] `baseUrl` 已改为 `quartz.mywill.fit`，`locale` 已改为 `zh-CN`
 
-### Quartz 配置要点
+### 服务器待完成步骤
 
-- `quartz.config.ts` 中 `baseUrl` 必须改成 `quartz.mywill.fit`
-- `content/` 目录通过符号链接指向 Research 文件夹，不移动原文件
-- Quartz 默认支持 PWA，手机访问后可"添加到主屏幕"，体验接近原生 App
-- 文件夹层级（金融/健康/政治 → 子主题 → 主题说明.md）会被完整保留为网站导航
-
-### 注意
-
-- Quartz 是只读展示，不在服务器上编辑内容；编辑在本地进行，push 后自动同步
-- 如果 Research 文件夹路径变了，需要重建符号链接
-- `npx quartz build` 会清空 `public/` 目录再重新生成，不影响源文件
-
-## 9. 在线部署方案：Quartz + 服务器 + GitHub Webhook
-
-### 架构
-
-```
-本地电脑 git push → GitHub 仓库 → Webhook 通知服务器 → 服务器自动 git pull + 重建 → 网站更新
-```
-
-### 域名
-
-- 二级域名：`https://quartz.mywill.fit`
-- 通过 Nginx 反向代理到 Quartz 生成的静态网站目录
-
-### 服务器现状（截至 2026-08-18）
-
-- Quartz 已 clone 到服务器：`/Users/yuhongyang/produc/quartz`
-- 已切换到 `v5.0.0` 分支
-- 已执行 `npm i`，依赖安装完成
-- 还未执行 `npx quartz create`（步骤 3）
-- 还未建符号链接指向 Research 文件夹
-- 还未配置 Nginx 和 GitHub Webhook
-
-### 待完成步骤
-
-1. 在 GitHub 创建仓库，把本地 Research 推上去
-2. 服务器上执行 `npx quartz create`，选 Blank 模板，填域名 `quartz.mywill.fit`
-3. 建符号链接：`ln -s /服务器上Research的完整路径 /Users/yuhongyang/produc/quartz/content`
-4. 改 `quartz.config.ts` 中 `baseUrl` 为 `"quartz.mywill.fit"`
-5. `npx quartz build --serve` 本地预览确认效果
-6. 配置 Nginx，把 `quartz.mywill.fit` 指向 Quartz 生成的 `public/` 目录
-7. 在 GitHub 仓库设置 Webhook，POST 到服务器的一个接收脚本
-8. 服务器上写一个 webhook 接收脚本：收到通知后自动 `git pull && npx quartz build`
-9. 测试完整流程：本地 push → 网站自动更新
-
-### Quartz 配置要点
-
-- `quartz.config.ts` 中 `baseUrl` 必须改成 `quartz.mywill.fit`
-- `content/` 目录通过符号链接指向 Research 文件夹，不移动原文件
-- Quartz 默认支持 PWA，手机访问后可"添加到主屏幕"，体验接近原生 App
-- 文件夹层级（金融/健康/政治 → 子主题 → 主题说明.md）会被完整保留为网站导航
-
-### 注意
-
-- Quartz 是只读展示，不在服务器上编辑内容；编辑在本地进行，push 后自动同步
-- 如果 Research 文件夹路径变了，需要重建符号链接
-- `npx quartz build` 会清空 `public/` 目录再重新生成，不影响源文件
-
-## 9. 在线部署方案：Quartz + 服务器 + GitHub Webhook
-
-### 架构
-
-```
-本地电脑 git push → GitHub 仓库 → Webhook 通知服务器 → 服务器自动 git pull + 重建 → 网站更新
-```
-
-### 域名
-
-- 二级域名：`https://quartz.mywill.fit`
-- 通过 Nginx 反向代理到 Quartz 生成的静态网站目录
-
-### 服务器现状（截至 2026-08-18）
-
-- Quartz 已 clone 到服务器：`/Users/yuhongyang/produc/quartz`
-- 已切换到 `v5.0.0` 分支
-- 已执行 `npm i`，依赖安装完成
-- 还未执行 `npx quartz create`（步骤 3）
-- 还未建符号链接指向 Research 文件夹
-- 还未配置 Nginx 和 GitHub Webhook
+- [ ] 在 Mac Mini 上执行 `npx quartz build`（生成 `public/` 目录）
+- [ ] 配置 Nginx，把 `quartz.mywill.fit` 指向 Quartz 生成的 `public/` 目录
+- [ ] 在 GitHub 仓库设置 Webhook，POST 到服务器接收脚本
+- [ ] 服务器写 webhook 接收脚本：收到通知后自动 `git pull && npx quartz build`
+- [ ] 本地建 GitHub 仓库并 push，测试完整流程
 
 ### 待完成步骤
 
