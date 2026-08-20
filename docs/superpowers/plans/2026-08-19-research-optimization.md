@@ -1,221 +1,314 @@
-# Research 资料库优化计划
+# Research 资料库内容优化计划
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 优化学术研究资料库的内容质量、结构一致性和 Quartz 部署能力，使其可发布为可搜索的静态网站。
+**Goal:** 优化 20 个专题 Markdown 文件的内容质量、格式一致性、引用完整性，使资料库更易用、更可查证。
 
-**Architecture:** 基于现有 20 个专题 Markdown 文件，统一格式、补充缺失内容、配置 Quartz 静态站点生成。Zotero 集成作为可选增强。
+**Architecture:** 基于现有 33 个 Markdown 文件，统一格式、修复断链、补充缺失内容、添加案例库。不修改现有研究结论和证据等级。
 
-**Tech Stack:** Markdown, Quartz v5, Git, Python (Zotero helper)
-
----
-
-## 文件结构映射
-
-现有文件（不修改核心结论）：
-- `金融/00_总览.md` - 金融导航
-- `金融/01-06_*/主题说明.md` - 6 个金融专题
-- `金融/来源库/来源登记表.md` - 金融来源
-- `金融/证据速查表.md` - 金融速查
-- `健康/00_总览.md` - 健康导航
-- `健康/01-08_*/主题说明.md` - 8 个健康专题
-- `健康/来源库/来源登记表.md` - 健康来源
-- `健康/证据速查表.md` - 健康速查
-- `政治/00_总览.md` - 政治导航
-- `政治/01-06_*/主题说明.md` - 6 个政治专题
-- `政治/来源库/来源登记表.md` - 政治来源
-- `政治/证据速查表.md` - 政治速查
-- `总目录.md` - 全局入口
-- `研究方法与证据规则.md` - 证据规则
-- `检索日志.md` - 检索历史
-- `HANDOFF.md` - 交接文档
-
-新增/修改文件：
-- `quartz/quartz.config.ts` - Quartz 配置（修改）
-- `quartz/content` -> `/Users/jevonsmac/Desktop/Research` - 符号链接（新增）
-- `金融/危机案例库/主题说明.md` - 新增专题（可选）
+**Tech Stack:** Markdown, rg (ripgrep), Git
 
 ---
 
-### Task 1: Quartz 配置与部署准备
+## 当前规模
 
-**Files:**
-- Modify: `quartz/quartz.config.ts`
-- Create: `quartz/content` (symlink to Research)
+- 金融：6 专题 + 来源登记表 + 证据速查表（47 条来源，47 条结论）
+- 健康：8 专题 + 来源登记表 + 证据速查表（69 条来源，53 条结论）
+- 政治：6 专题 + 来源登记表 + 证据速查表（53 条来源，36 条结论）
+- 其他：总目录、证据规则、检索日志、HANDOFF
 
-- [ ] **Step 1: 检查 Quartz 配置文件**
+---
 
-```bash
-cat quartz/quartz.config.ts
-```
+### Task 1: 全库格式一致性审计
 
-- [ ] **Step 2: 修改 baseUrl**
+**目标：** 发现并修复格式不一致问题
 
-在 `quartz/quartz.config.ts` 中找到 `baseUrl`，改为：
-
-```typescript
-baseUrl: "quartz.mywill.fit",
-```
-
-- [ ] **Step 3: 创建符号链接**
-
-```bash
-cd /Users/jevonsmac/Desktop/Research/quartz
-rm -rf content
-ln -s /Users/jevonsmac/Desktop/Research content
-ls -la content
-```
-
-- [ ] **Step 4: 本地预览测试**
-
-```bash
-cd /Users/jevonsmac/Desktop/Research/quartz
-npx quartz build --serve
-```
-
-在浏览器打开 `http://localhost:8080` 确认内容正确显示。
-
-- [ ] **Step 5: 提交配置**
+- [ ] **Step 1: 检查所有专题文件是否包含完整标题结构**
 
 ```bash
 cd /Users/jevonsmac/Desktop/Research
-git add quartz/quartz.config.ts
-git commit -m "chore: configure Quartz for quartz.mywill.fit deployment"
+for f in 金融/*/主题说明.md 健康/*/主题说明.md 政治/*/主题说明.md; do
+  missing=""
+  for h in "一页纸结论" "关键证据" "可落地结论"; do
+    if ! rg -q "## $h" "$f" 2>/dev/null; then missing="$missing $h"; fi
+  done
+  if [ -n "$missing" ]; then echo "MISSING in $f:$missing"; fi
+done
 ```
+
+- [ ] **Step 2: 检查内部 Markdown 链接是否有效**
+
+```bash
+cd /Users/jevonsmac/Desktop/Research
+rg -n -o '\]\([^)]+\)' -g '*.md' . | while IFS=: read -r file line rest; do
+  target=$(printf '%s' "$rest" | sed -E 's/^\]\(//; s/\)$//' | sed -E 's/#.*//')
+  case "$target" in http*|mailto:*|'') continue;; esac
+  dir=$(dirname "$file")
+  if [ ! -e "$dir/$target" ]; then echo "BROKEN: $file:$line -> $target"; fi
+done
+```
+
+- [ ] **Step 3: 检查术语解释覆盖率**
+
+每个专题首次出现的专业术语应有"一句话 + 例子"格式解释。抽查每个专题。
+
+```bash
+cd /Users/jevonsmac/Desktop/Research
+rg -c "例如：" 金融/*/主题说明.md 健康/*/主题说明.md 政治/*/主题说明.md
+```
+
+- [ ] **Step 4: 汇总发现并修复**
+
+将发现的问题分类：断链、缺失标题、格式不一致，逐项修复。
 
 ---
 
-### Task 2: 内容格式一致性检查
+### Task 2: 来源编号引用完整性检查
 
-**Files:**
-- All `主题说明.md` files
-- All `来源登记表.md` files
-- All `证据速查表.md` files
+**目标：** 确保所有 `[FIN-xxx]`、`[H-xxx]`、`[P-xxx]` 引用在来源登记表中存在
 
-- [ ] **Step 1: 检查标题结构**
-
-确认每个专题文件包含：
-- `## 一页纸结论`
-- `## 关键证据`
-- `## 未解决与争议`
-- `## 可落地结论`
-- `## 历史事件与时间线`
+- [ ] **Step 1: 提取金融所有引用编号**
 
 ```bash
-rg -l "## 一页纸结论" 金融 健康 政治 -g '主题说明.md' | wc -l
-# 期望 20
+cd /Users/jevonsmac/Desktop/Research
+rg -oh '\[FIN-[0-9]+\]' 金融 -g '*.md' | sed 's/\[//;s/\]//' | sort -t'-' -k2 -n -u
 ```
 
-- [ ] **Step 2: 检查术语解释**
+与 `金融/来源库/来源登记表.md` 中的编号对比，找出引用但未登记的编号。
 
-确认每个专题首次出现的专业术语都有"一句话 + 例子"格式的解释。
+- [ ] **Step 2: 提取健康所有引用编号**
 
 ```bash
-rg -n "例如：" 金融/01_资产配置与长期收益/主题说明.md | head -5
+cd /Users/jevonsmac/Desktop/Research
+rg -oh '\[H-[0-9]+\]' 健康 -g '*.md' | sed 's/\[//;s/\]//' | sort -t'-' -k2 -n -u
 ```
 
-- [ ] **Step 3: 检查来源编号引用**
+与 `健康/来源库/来源登记表.md` 中的编号对比。
 
-确认所有 `[FIN-xxx]`、`[H-xxx]`、`[P-xxx]` 引用在来源登记表中存在。
+- [ ] **Step 3: 提取政治所有引用编号**
 
 ```bash
-rg -oh '\[FIN-[0-9]+\]' 金融 -g '*.md' | sort -u | wc -l
-# 期望接近 47
+cd /Users/jevonsmac/Desktop/Research
+rg -oh '\[P-[0-9]+\]' 政治 -g '*.md' | sed 's/\[//;s/\]//' | sort -t'-' -k2 -n -u
 ```
 
-- [ ] **Step 4: 修复发现的问题**
+与 `政治/来源库/来源登记表.md` 中的编号对比。
 
-如有缺失的标题、术语解释或引用，补充完整。
+- [ ] **Step 4: 检查证据速查表与专题文档的一致性**
+
+对比证据速查表中的编号与专题文档中的编号，找出不一致。
+
+- [ ] **Step 5: 修复引用问题**
+
+补充缺失的来源登记，修正错误编号。
 
 ---
 
-### Task 3: 补充健康专题细则页（可选）
+### Task 3: 补充金融危机案例库
 
-**Files:**
-- Create: `健康/01_饮食与营养/地中海饮食细则.md`
-- Create: `健康/02_运动与身体活动/步数与久坐细则.md`
-- Create: `健康/03_睡眠与昼夜节律/睡眠细则.md`
+**目标：** 按 HANDOFF 建议，建立"危机案例库"，只列事实和证据关系
 
-- [ ] **Step 1: 创建地中海饮食细则**
+- [ ] **Step 1: 创建 `金融/09_危机案例库/主题说明.md`**
 
-从 `健康/01_饮食与营养/主题说明.md` 中提取 H-101 相关内容，扩展为独立文件：
-
+结构：
 ```markdown
-# 地中海饮食细则
+# 危机案例库
 
-> 本文档扩展自 [饮食与营养](主题说明.md) 的 H-101 结论。
+## 一页纸结论
+[概述危机规律的证据总结]
 
-## PREDIMED 试验详情
+## 案例：大萧条 (1929-1933)
+- **时间**：1929-1933
+- **地点**：美国及全球
+- **触发因素**：[事实描述]
+- **与本文证据的关系**：对应 FIN-xxx
+- **可查证线索**：[数据来源]
 
-[从 H-001 来源提取详细信息]
+## 案例：亚洲金融危机 (1997)
+...
 
-## 效应量汇总
+## 案例：2008 全球金融危机
+...
 
-[HR、CI 等数据]
+## 案例：2015 A 股异常波动
+...
 
-## 中国适用性
+## 案例：2020 疫情熔断
+...
 
-[如何在中国实施地中海饮食]
+## 危机规律总结
+[跨案例比较的证据结论]
 
 ## 来源
-
-- [H-001]
-- [H-002]
+[新增来源编号]
 ```
 
-- [ ] **Step 2: 创建步数与久坐细则**
+- [ ] **Step 2: 填充大萧条案例**
 
-类似结构，扩展 H-115 相关内容。
+从现有金融专题中提取相关信息，补充历史数据来源。
 
-- [ ] **Step 3: 创建睡眠细则**
+- [ ] **Step 3: 填充亚洲金融危机案例**
 
-类似结构，扩展 H-120 相关内容。
+- [ ] **Step 4: 填充 2008 全球金融危机案例**
 
-- [ ] **Step 4: 更新导航**
+- [ ] **Step 5: 填充 2015 A 股异常波动案例**
+
+- [ ] **Step 6: 填充 2020 疫情熔断案例**
+
+- [ ] **Step 7: 更新来源登记表和证据速查表**
+
+新增来源编号（FIN-048 起），更新映射关系。
+
+- [ ] **Step 8: 更新总目录和金融总览**
+
+添加危机案例库的导航链接。
+
+---
+
+### Task 4: 补充政治案例库
+
+**目标：** 按 HANDOFF 建议，建立"制裁案例库"和"制度变迁案例库"
+
+- [ ] **Step 1: 创建 `政治/07_制裁案例库/主题说明.md`**
+
+结构：
+```markdown
+# 制裁案例库
+
+## 一页纸结论
+[制裁效果的证据总结]
+
+## 案例：伊朗制裁
+...
+
+## 案例：俄罗斯制裁
+...
+
+## 案例：朝鲜制裁
+...
+
+## 案例：古巴制裁
+...
+
+## 制裁规律总结
+[跨案例比较]
+
+## 来源
+[新增来源编号]
+```
+
+- [ ] **Step 2: 填充各制裁案例**
+
+- [ ] **Step 3: 创建 `政治/08_制度变迁案例库/主题说明.md`**
+
+```markdown
+# 制度变迁案例库
+
+## 一页纸结论
+
+## 案例：光荣革命 (1688)
+...
+
+## 案例：改革开放 (1978)
+...
+
+## 案例：苏联解体 (1991)
+...
+
+## 案例：南非民主转型 (1994)
+...
+
+## 制度变迁规律总结
+
+## 来源
+```
+
+- [ ] **Step 4: 填充各制度变迁案例**
+
+- [ ] **Step 5: 更新来源登记表和证据速查表**
+
+- [ ] **Step 6: 更新总目录和政治总览**
+
+---
+
+### Task 5: 补充健康证据细则页
+
+**目标：** 按 HANDOFF 建议，为 01-06 补充更细的"证据细则页"
+
+- [ ] **Step 1: 创建 `健康/01_饮食与营养/地中海饮食细则.md`**
+
+扩展 H-101，包含：
+- PREDIMED 试验详情
+- 效应量汇总（HR、CI）
+- 中国适用性分析
+- 相关来源
+
+- [ ] **Step 2: 创建 `健康/02_运动与身体活动/步数与久坐细则.md`**
+
+扩展 H-115/H-116，包含：
+- 剂量-反应关系图
+- 最佳步数范围
+- 久坐抵消效应
+
+- [ ] **Step 3: 创建 `健康/03_睡眠与昼夜节律/睡眠细则.md`**
+
+扩展 H-120，包含：
+- 睡眠时长与死亡风险的 U 型曲线
+- 失眠干预（CBT-I）详情
+- 昼夜节律与健康
+
+- [ ] **Step 4: 创建 `健康/04_心理健康与压力/正念与运动细则.md`**
+
+扩展 H-117/H-124，包含：
+- 正念干预的 Meta 分析详情
+- 运动对抑郁的效应量
+- 社交孤立与死亡风险
+
+- [ ] **Step 5: 创建 `健康/05_慢性病预防/降压与他汀细则.md`**
+
+扩展 H-126/H-127，包含：
+- 降压 RCT 汇总
+- 他汀的绝对获益与风险
+- 筛查净获益分析
+
+- [ ] **Step 6: 创建 `健康/06_长寿与衰老/生活方式与长寿细则.md`**
+
+扩展 H-130，包含：
+- 健康生活方式组合的证据
+- 握力与死亡风险
+- 抗衰补剂的证据现状
+
+- [ ] **Step 7: 更新健康总览导航**
 
 在 `健康/00_总览.md` 的文件夹导航表中添加新细则文件的链接。
 
 ---
 
-### Task 4: Zotero 集成准备（需 Zotero 运行）
+### Task 6: 更新交接文档
 
-**Files:**
-- N/A (Zotero 插件操作)
+**目标：** 反映本次优化的所有变更
 
-- [ ] **Step 1: 启动 Zotero**
+- [ ] **Step 1: 更新 HANDOFF.md 的编号现状**
 
-手动启动 Zotero 桌面应用。
+更新来源编号范围和结论编号范围。
 
-- [ ] **Step 2: 验证连接**
+- [ ] **Step 2: 更新已完成工作**
 
-```bash
-python3 /Users/jevonsmac/.codex/plugins/cache/openai-api-curated/zotero/11c74d6b/skills/zotero/scripts/zotero.py status --json
-```
+添加本次优化的内容：格式审计、引用检查、案例库、细则页。
 
-- [ ] **Step 3: 启用本地 API**
+- [ ] **Step 3: 更新目录结构**
 
-```bash
-python3 /Users/jevonsmac/.codex/plugins/cache/openai-api-curated/zotero/11c74d6b/skills/zotero/scripts/zotero.py enable --restart
-```
+添加新增的文件夹和文件。
 
-- [ ] **Step 4: 搜索相关论文**
+- [ ] **Step 4: 更新建议的下一步**
 
-```bash
-python3 /Users/jevonsmac/.codex/plugins/cache/openai-api-curated/zotero/11c74d6b/skills/zotero/scripts/zotero.py search "equity premium" --json
-```
-
-- [ ] **Step 5: 导出 BibTeX**
-
-```bash
-python3 /Users/jevonsmac/.codex/plugins/cache/openai-api-curated/zotero/11c74d6b/skills/zotero/scripts/zotero.py export-bibtex --out references.bib
-```
+移除已完成的任务，添加新的建议。
 
 ---
 
-### Task 5: Git 提交与部署
+### Task 7: Git 提交
 
-**Files:**
-- All modified files
+**目标：** 保存所有变更
 
 - [ ] **Step 1: 检查 Git 状态**
 
@@ -228,18 +321,16 @@ git status
 
 ```bash
 git add .
-git commit -m "feat: optimize research content and configure Quartz"
+git commit -m "feat: 优化研究资料库内容
+
+- 审计并修复 20 个专题文件格式一致性
+- 检查并修复来源编号引用完整性
+- 新增金融危机案例库（5 个历史案例）
+- 新增政治制裁案例库（4 个案例）
+- 新增政治制度变迁案例库（4 个案例）
+- 新增健康证据细则页（6 个专题）
+- 更新交接文档"
 ```
-
-- [ ] **Step 3: 推送到 GitHub**
-
-```bash
-git push origin main
-```
-
-- [ ] **Step 4: 验证 Webhook 触发服务器重建**
-
-检查服务器是否自动拉取并重建 Quartz。
 
 ---
 
@@ -247,17 +338,14 @@ git push origin main
 
 - 不修改现有研究结论、来源编号和证据等级，除非用户明确要求。
 - 保持中文文件名和 Markdown 链接风格。
-- Quartz 部署后，`content/` 目录通过符号链接指向 Research，不移动原文件。
-- Zotero 集成需要 Zotero 桌面应用运行并启用本地 API。
+- 案例库只记录已发生事实，不推导未来。
+- 细则页必须保留证据编号和来源登记。
+- 所有新增内容都要更新总目录、领域总览、证据速查表、来源登记表和交接文档。
 
 ---
 
 ## 执行选项
 
-**Plan complete and saved to `docs/superpowers/plans/2026-08-19-research-optimization.md`. Two execution options:**
-
-**1. Subagent-Driven (recommended)** - 每个 Task 分派一个独立 subagent，任务间审查
+**1. Subagent-Driven（推荐）** - 每个 Task 分派一个独立 subagent，任务间审查
 
 **2. Inline Execution** - 在当前会话中顺序执行，批量执行带检查点
-
-**选择哪种方式？**
