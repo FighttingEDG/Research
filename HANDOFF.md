@@ -190,6 +190,7 @@ rg -n "H-06[2-9]|H-80[1-5]" 健康/08_健身后拉伸与恢复/主题说明.md
 - 不要为了"看起来完整"而把 C/D 级证据写成 A 级。
 - 不要在时间线里加入预测语言。
 - 添加新文件时保持中文文件名和 Markdown 链接风格。
+- **AI 协作规则：每次在服务器或本地执行完任何操作后，必须立即更新本 HANDOFF.md**（更新已完成/待完成步骤、时间、路径、遇到的问题），并把"持续更新 HANDOFF"本身作为一条常驻规则保留。
 
 ## 9. 在线部署方案：Quartz + 服务器 + GitHub Webhook
 
@@ -211,37 +212,40 @@ rg -n "H-06[2-9]|H-80[1-5]" 健康/08_健身后拉伸与恢复/主题说明.md
 - Research 文件夹在服务器上的路径：`/Users/yuhongyang/produc/Research`
 - 配置文件名：`quartz.config.default.yaml`（Quartz v5 用 YAML，不是 TS）
 
-### 服务器已完成步骤
+### 服务器已完成步骤（截至 2026-08-21 15:35 Mac Mini 实测）
 
 - [x] Quartz 已 clone，切到 `v5.0.0` 分支，`npm i` 已执行
 - [x] `npx quartz create` 已执行（选了 Blank 模板）
 - [x] 符号链接已建：`content/Research -> /Users/yuhongyang/produc/Research`
 - [x] `baseUrl` 已改为 `quartz.mywill.fit`，`locale` 已改为 `zh-CN`
+- [x] `content/index.md` 已创建（首页入口，`title: 研究资料库`），`npx quartz build` 已执行，生成 `public/index.html` (26412 bytes, 2026-08-21 15:34)
+- [x] Nginx 已配置 `servers/quartz.conf`（80 跳转 443，443 复用 `mywill.fit.pem/key`，`root /Users/yuhongyang/produc/quartz/public`），`nginx -t` 通过并已 `reload`，`curl -I https://127.0.0.1 -H "Host: quartz.mywill.fit" -k` 返回 `200`
+- [x] 网站已可访问 `https://quartz.mywill.fit`（403 已修复）
+- [x] GitHub 远端已关联 `origin git@github.com:FighttingEDG/Research.git`
 
-### 服务器待完成步骤
+### ⚠️ 重要规则：Quartz 只在服务器上运行
 
-- [ ] 在 Mac Mini 上执行 `npx quartz build`（生成 `public/` 目录）
-- [ ] 配置 Nginx，把 `quartz.mywill.fit` 指向 Quartz 生成的 `public/` 目录
-- [ ] 在 GitHub 仓库设置 Webhook，POST 到服务器接收脚本
-- [ ] 服务器写 webhook 接收脚本：收到通知后自动 `git pull && npx quartz build`
-- [ ] 本地建 GitHub 仓库并 push，测试完整流程
+- **Mac Mini 服务器**（`/Users/yuhongyang/produc/quartz`）是唯一执行 `npx quartz build` / `npx quartz build --serve` 的地方
+- **本地电脑**（`/Users/jevonsmac/Desktop/Research`）**绝不**在本地执行 `npx quartz build --serve` 做预览或启动；本地只负责编辑 Markdown + `git push`
+- 本地 `Research/quartz/` 仅为参考/备份，不用于部署；不要混淆两台机器的路径
+- AI 助手在本地工作区不得擅自执行 quartz 启动/预览命令
+- AI 助手每次执行完操作后必须立即更新本 HANDOFF
 
-### 待完成步骤
+### 服务器待完成步骤（全部在 Mac Mini 上由用户手动执行）
 
-1. 在 GitHub 创建仓库，把本地 Research 推上去
-2. 服务器上执行 `npx quartz create`，选 Blank 模板，填域名 `quartz.mywill.fit`
-3. 建符号链接：`ln -s /服务器上Research的完整路径 /Users/yuhongyang/produc/quartz/content`
-4. 改 `quartz.config.ts` 中 `baseUrl` 为 `"quartz.mywill.fit"`
-5. `npx quartz build --serve` 本地预览确认效果
-6. 配置 Nginx，把 `quartz.mywill.fit` 指向 Quartz 生成的 `public/` 目录
-7. 在 GitHub 仓库设置 Webhook，POST 到服务器的一个接收脚本
-8. 服务器上写一个 webhook 接收脚本：收到通知后自动 `git pull && npx quartz build`
-9. 测试完整流程：本地 push → 网站自动更新
+- [x] Webhook 脚本已创建：`/Users/yuhongyang/produc/quartz-hook/hook.py`（SECRET=`mywill-quartz-2026`，监听 `127.0.0.1:9001`）
+- [x] Nginx 已加 `location /webhook/ -> proxy_pass http://127.0.0.1:9001/` 并 `nginx -t` 通过已 `reload`
+- [x] Webhook 旧进程 96245 因 SSH 私钥需 passphrase（`Enter passphrase for id_ed25519`）而 `suspended`，已 `kill 96245 terminated`（2026-08-21 15:55）
+- [x] ssh-agent 已启动 `PID 99671` (`/Users/yuhongyang/.ssh/agent/s.c4KLj0BV33.agent.Ali33cx3N6`)，`ssh-add --apple-use-keychain` 已载入 `id_ed25519`，`ssh -T git@github.com` 返回 `Hi FighttingEDG!`
+- [x] Webhook 已用 agent 环境重起：`nohup python3 hook.py > /tmp/hook.log 2>&1 &` PID 998（2026-08-21 15:57），待验证 `127.0.0.1:9001 LISTEN`
+- [ ] GitHub 仓库设置 Webhook：Payload URL `https://quartz.mywill.fit/webhook/`，Content-Type `application/json`，Secret `mywill-quartz-2026`，Events 选 `Just the push event`
+- [ ] Webhook 常驻化未完成：`launchd` 开机自启待配置（当前靠 `nohup`，重启后需手动重起）
+- [ ] 端到端测试待执行：本地改动 → `git push` → 服务器 `git pull --rebase && npx quartz build` → `hook.log` 确认
 
 ### Quartz 配置要点
 
-- `quartz.config.ts` 中 `baseUrl` 必须改成 `quartz.mywill.fit`
-- `content/` 目录通过符号链接指向 Research 文件夹，不移动原文件
+- 配置文件是 `quartz.config.default.yaml`（Quartz v5 用 YAML，不是 `quartz.config.ts`），其中 `baseUrl` 必须改成 `quartz.mywill.fit`，`locale` 改成 `zh-CN`
+- `content/` 目录通过符号链接指向 Research 文件夹，不移动原文件：`ln -s /Users/yuhongyang/produc/Research /Users/yuhongyang/produc/quartz/content/Research`
 - Quartz 默认支持 PWA，手机访问后可"添加到主屏幕"，体验接近原生 App
 - 文件夹层级（金融/健康/政治 → 子主题 → 主题说明.md）会被完整保留为网站导航
 
@@ -250,3 +254,4 @@ rg -n "H-06[2-9]|H-80[1-5]" 健康/08_健身后拉伸与恢复/主题说明.md
 - Quartz 是只读展示，不在服务器上编辑内容；编辑在本地进行，push 后自动同步
 - 如果 Research 文件夹路径变了，需要重建符号链接
 - `npx quartz build` 会清空 `public/` 目录再重新生成，不影响源文件
+- 本地校验内容请直接检查 Markdown 和内部链接，不要启动本地 quartz 服务
