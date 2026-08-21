@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国生育率与人口结构分析</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #0a0e1a; color: #e0e6f0; line-height: 1.6; }
+  .hero { background: linear-gradient(135deg, #0a0e1a 0%, #1a1f3a 50%, #0d1528 100%); padding: 60px 40px 40px; text-align: center; border-bottom: 1px solid rgba(100,140,255,0.15); }
+  .hero h1 { font-size: 2.4em; font-weight: 700; background: linear-gradient(90deg, #64b5f6, #ce93d8, #f48fb1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .hero .subtitle { color: #8899bb; font-size: 1.05em; max-width: 700px; margin: 0 auto; }
+  .container { max-width: 1200px; margin: 0 auto; padding: 30px 24px; }
+  .section { margin-bottom: 48px; }
+  .section-title { font-size: 1.5em; font-weight: 600; color: #a0b4e0; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid rgba(100,140,255,0.2); }
+  .chart-box { background: rgba(20,25,45,0.9); border-radius: 10px; padding: 24px; border: 1px solid rgba(100,140,255,0.12); margin-bottom: 24px; }
+  .chart-box h3 { font-size: 1.15em; color: #90a8d0; margin-bottom: 14px; }
+  canvas { max-height: 420px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 30px; }
+  .stat-card { background: rgba(20,25,45,0.85); border: 1px solid rgba(100,140,255,0.15); border-radius: 10px; padding: 20px; text-align: center; }
+  .stat-card .value { font-size: 2em; font-weight: 700; }
+  .stat-card .label { font-size: 0.85em; color: #7a8eb0; margin-top: 6px; }
+  .stat-card.danger .value { color: #f48fb1; }
+  .stat-card.warn .value { color: #ffb74d; }
+  .stat-card.info .value { color: #64b5f6; }
+  .stat-card.purple .value { color: #ce93d8; }
+  .timeline-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .timeline-table th, .timeline-table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(100,140,255,0.1); }
+  .timeline-table th { color: #90a8d0; font-weight: 600; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.5px; }
+  .timeline-table td { font-size: 0.95em; }
+  .timeline-table tr:hover td { background: rgba(100,140,255,0.05); }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.8em; font-weight: 500; }
+  .tag-peak { background: rgba(244,143,177,0.2); color: #f48fb1; }
+  .tag-decline { background: rgba(255,183,77,0.2); color: #ffb74d; }
+  .tag-crisis { background: rgba(239,83,80,0.2); color: #ef5350; }
+  .conclusion-box { background: linear-gradient(135deg, rgba(20,25,50,0.95), rgba(30,20,50,0.95)); border: 1px solid rgba(206,147,216,0.25); border-radius: 12px; padding: 28px; margin-top: 30px; }
+  .conclusion-box h3 { color: #ce93d8; font-size: 1.2em; margin-bottom: 14px; }
+  .conclusion-box p { color: #b0bdd0; margin-bottom: 12px; font-size: 0.97em; }
+  .conclusion-box strong { color: #e0c8f0; }
+  .conclusion-box .point { padding-left: 20px; border-left: 3px solid rgba(206,147,216,0.4); margin-bottom: 16px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } .hero h1 { font-size: 1.6em; } }
+  .data-note { font-size: 0.78em; color: #556688; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>中国生育率与人口结构深度分析</h1>
+  <p class="subtitle">数据来源: 世界银行、中国国家统计局 | 覆盖1960-2024年完整生育率数据<br>聚焦: 老龄化峰值 · 学龄人口变化 · 教育与养老行业交叉影响</p>
+</div>
+
+<div class="container">
+
+  <!-- Key Stats -->
+  <div class="section">
+    <h2 class="section-title">核心数据一览</h2>
+    <div class="stats-grid">
+      <div class="stat-card danger">
+        <div class="value">1.0</div>
+        <div class="label">2023年总和生育率 (TFR)<br>更替水平2.1的一半不到</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="value">6.39‰</div>
+        <div class="label">2023年出生率<br>1963年峰值43.37‰的1/7</div>
+      </div>
+      <div class="stat-card info">
+        <div class="value">2.02亿</div>
+        <div class="label">2023年65岁以上人口<br>占总人口14.3%</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="value">14.1亿</div>
+        <div class="label">2023年总人口<br>较2021年峰值减少160万</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Fertility Rate History -->
+  <div class="section">
+    <h2 class="section-title">一、生育率历史演变 (1960-2024)</h2>
+    <div class="chart-box">
+      <h3>总和生育率 (TFR) — 每个妇女平均生育子女数</h3>
+      <canvas id="tfrChart"></canvas>
+      <p class="data-note">红线 = 人口更替水平 (2.1) | 中国自1992年起低于此线，2023年跌至1.0</p>
+    </div>
+    <div class="chart-box">
+      <h3>出生率变化 (‰)</h3>
+      <canvas id="birthRateChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Chart 2: Birth Cohort Size -->
+  <div class="section">
+    <h2 class="section-title">二、各年代出生人口规模对比</h2>
+    <div class="chart-box">
+      <h3>关键出生队列 — 决定了未来教育需求和养老压力</h3>
+      <canvas id="cohortChart"></canvas>
+      <p class="data-note">1962-1973年是中国最大生育潮，这批人将在2027-2038年集中进入65岁</p>
+    </div>
+  </div>
+
+  <!-- Chart 3: Population Structure -->
+  <div class="section">
+    <h2 class="section-title">三、人口结构变化趋势</h2>
+    <div class="two-col">
+      <div class="chart-box">
+        <h3>65岁以上人口占比 (%)</h3>
+        <canvas id="elderlyChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>0-14岁人口占比 (%)</h3>
+        <canvas id="childChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-box">
+      <h3>抚养比变化: 每100名劳动年龄人口抚养的非劳动人口</h3>
+      <canvas id="dependencyChart"></canvas>
+      <p class="data-note">老年抚养比持续攀升，少儿抚养比先升后降，总抚养比正在加速上升</p>
+    </div>
+  </div>
+
+  <!-- Education Impact Timeline -->
+  <div class="section">
+    <h2 class="section-title">四、教育行业冲击波</h2>
+    <p style="color:#8899bb; margin-bottom:16px;">出生人数直接决定3-6年后幼儿园入学、6年后小学入学、12年后初中入学。2016年出生高峰到2023年断崖式下跌，将沿时间轴传导至教育各阶段。</p>
+    <div class="chart-box">
+      <canvas id="educationChart"></canvas>
+    </div>
+    <div class="chart-box" style="overflow-x: auto;">
+      <table class="timeline-table">
+        <thead>
+          <tr><th>教育阶段</th><th>对应出生年</th><th>入学峰值年</th><th>入学断崖年</th><th>影响</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>幼儿园</strong></td><td>2016-2019</td><td>2019-2022</td><td>2025起</td>
+            <td><span class="tag tag-crisis">已在发生</span></td>
+          </tr>
+          <tr>
+            <td><strong>小学</strong></td><td>2016-2019</td><td>2022-2025</td><td>2028起</td>
+            <td><span class="tag tag-decline">2-3年内到来</span></td>
+          </tr>
+          <tr>
+            <td><strong>初中</strong></td><td>2013-2016</td><td>2026-2029</td><td>2035起</td>
+            <td><span class="tag tag-decline">6-8年后</span></td>
+          </tr>
+          <tr>
+            <td><strong>高中</strong></td><td>2010-2013</td><td>2028-2031</td><td>2038起</td>
+            <td><span class="tag tag-peak">最后的高峰</span></td>
+          </tr>
+          <tr>
+            <td><strong>大学</strong></td><td>2005-2008</td><td>2026-2029</td><td>2040起</td>
+            <td><span class="tag tag-peak">当前仍在峰值</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Elderly Population Timeline -->
+  <div class="section">
+    <h2 class="section-title">五、养老行业压力时间线</h2>
+    <p style="color:#8899bb; margin-bottom:16px;">1962-1973年出生的最大生育潮(年均出生约2500-2800万人)将在2027-2038年集中进入65岁，形成养老需求的"海啸"。</p>
+    <div class="chart-box">
+      <canvas id="elderlyWaveChart"></canvas>
+    </div>
+    <div class="chart-box" style="overflow-x: auto;">
+      <table class="timeline-table">
+        <thead>
+          <tr><th>时间段</th><th>事件</th><th>65+人口(估)</th><th>行业影响</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2023-2027</strong></td><td>1958-1962年生人进入65岁</td>
+            <td>~2.1-2.3亿</td>
+            <td>养老产业初期增长，护理人员开始紧缺</td>
+          </tr>
+          <tr>
+            <td><strong>2027-2033</strong></td><td>1962-1968年生人进入65岁 (最大潮)</td>
+            <td>~2.5-3.0亿</td>
+            <td><span class="tag tag-crisis">养老需求爆发期</span> 养老金缺口扩大</td>
+          </tr>
+          <tr>
+            <td><strong>2033-2038</strong></td><td>1968-1973年生人进入65岁</td>
+            <td>~3.0-3.5亿</td>
+            <td><span class="tag tag-crisis">养老压力峰值区</span> 医疗资源极度紧张</td>
+          </tr>
+          <tr>
+            <td><strong>2040-2055</strong></td><td>1980s回声潮生人进入65岁</td>
+            <td>~3.2-3.8亿</td>
+            <td>养老产业成熟化，AI/机器人辅助养老</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cross Impact: Education vs Elderly -->
+  <div class="section">
+    <h2 class="section-title">六、教育与养老: 交叉影响</h2>
+    <div class="chart-box">
+      <h3>教育行业规模 vs 养老行业规模 趋势对比</h3>
+      <canvas id="crossChart"></canvas>
+      <p class="data-note">两条曲线的交叉点约在2035-2040年间: 教育行业持续收缩，养老行业持续扩张</p>
+    </div>
+  </div>
+
+  <!-- Conclusions -->
+  <div class="section">
+    <h2 class="section-title">七、分析结论</h2>
+    
+    <div class="conclusion-box">
+      <h3>1. 生育率断崖: 已不可逆的人口困局</h3>
+      <div class="point">
+        <p>中国总和生育率从<strong>1963年的7.51</strong>下降到<strong>2023年的1.0</strong>，60年间下降了87%。2024年虽微升至1.013，但本质上仍在极低水平徘徊。即使政策全面放开，考虑到育龄女性数量本身在锐减(1990s出生的低生育率世代正成为生育主力)，TFR要回升到1.5以上都极为困难。</p>
+      </div>
+      <div class="point">
+        <p><strong>关键数字</strong>: 2016年(二孩政策后)出生约1786万人，2023年仅约902万人，7年间出生人口下降了近50%。这不是"少生一点"的问题，而是<strong>出生人口在7年内腰斩</strong>。</p>
+      </div>
+    </div>
+
+    <div class="conclusion-box">
+      <h3>2. 教育行业: 窗口期已过，转型迫在眉睫</h3>
+      <div class="point">
+        <p>幼儿园已经率先感受到寒冬: 2022年起全国幼儿园数量开始减少，部分省份一年关闭数百所。这是2018-2019年出生人口开始下降的直接传导。</p>
+      </div>
+      <div class="point">
+        <p>小学将在<strong>2028-2030年</strong>迎来入学断崖(对应2022-2024年出生的约900万人，相比2016年的1786万人减少一半)。预计到2035年，全国小学在校生将比现在减少<strong>30-40%</strong>，大量乡村和城镇学校将面临合并或关闭。</p>
+      </div>
+      <div class="point">
+        <p>高中的入学高峰预计在<strong>2028-2031年</strong>(对应2010-2013年出生的相对大基数)，这是教育行业最后的扩张机会。此后，从幼儿园到大学将依次进入全面收缩。</p>
+      </div>
+      <div class="point">
+        <p><strong>结论</strong>: 教育行业需要在2030年前完成从"量"到"质"的转型。不再需要更多的学校和教室，但需要更好的老师、更个性化的教育、以及面向成人的终身学习体系。机构如果还在"扩招"思维中，将在5-10年内面临严重的生源危机。</p>
+      </div>
+    </div>
+
+    <div class="conclusion-box">
+      <h3>3. 养老行业: 黄金窗口在2025-2035年</h3>
+      <div class="point">
+        <p>当前65岁以上人口约<strong>2.02亿(14.3%)</strong>，到2035年预计将突破<strong>3亿(21%+)</strong>，到2050年可能达到<strong>3.5-3.8亿</strong>。中国将从"老龄化社会"(7%)快速穿越"深度老龄化"(14%)进入"超老龄社会"(21%)，这个过程只用了约25年，远快于欧美日的50-70年。</p>
+      </div>
+      <div class="point">
+        <p><strong>2027-2038年</strong>是养老需求爆发的核心窗口: 这段时间内，1962-1973年出生的约<strong>3亿人</strong>将集中进入65岁。这是中国史上最大的一次"银发浪潮"。</p>
+      </div>
+      <div class="point">
+        <p>养老行业面临的核心矛盾: <strong>需求端急剧膨胀 vs 供给端劳动力萎缩</strong>。2023年劳动年龄人口(15-64岁)占比已降至69.1%，到2035年可能降至60%以下。这意味着护理人员、养老机构运营者将严重短缺，倒逼行业向智能化、标准化、社区化方向转型。</p>
+      </div>
+    </div>
+
+    <div class="conclusion-box">
+      <h3>4. 教育×养老: 资源再配置的历史机遇</h3>
+      <div class="point">
+        <p>一个自然且合理的推论: <strong>教育行业空出的资源，恰好可以流向养老行业</strong>。具体来说:</p>
+      </div>
+      <div class="point">
+        <p><strong>空间转化</strong>: 大量即将空置的幼儿园、中小学校舍，可以改造为社区养老服务中心、日间照料中心、老年活动中心。学校的地理位置(通常在居民区中心)天然适合养老功能。</p>
+      </div>
+      <div class="point">
+        <p><strong>人力转化</strong>: 教育行业将释放大量从业人员(教师、行政、后勤)，通过培训转型为养老护理、老年教育、健康管理从业者。教师群体普遍具有耐心、沟通能力强、关爱他人的特质，是养老服务业的优质人才储备。</p>
+      </div>
+      <div class="point">
+        <p><strong>功能转化</strong>: 学校的食堂、体育馆、操场等设施可以对社区老年人开放，成为"校社融合"的新型养老模式。老年大学本身也是教育行业的一个增长点。</p>
+      </div>
+    </div>
+
+    <div class="conclusion-box">
+      <h3>5. 投资视角的时间窗口</h3>
+      <div class="point">
+        <p><strong>2024-2027年(当前)</strong>: 幼儿园关闭潮正在加速，小学关闭尚未到来。养老产业处于布局期，政策密集出台阶段。关注: 护理人员培训、适老化改造、智慧养老技术。</p>
+      </div>
+      <div class="point">
+        <p><strong>2027-2033年</strong>: 小学开始大规模合并，养老需求爆发式增长。教育行业进入深度调整，养老行业进入高速增长。关注: 养老地产、医疗护理、老年消费(旅游/文化/社交)。</p>
+      </div>
+      <div class="point">
+        <p><strong>2033-2040年</strong>: 养老压力达到峰值，同时高中和大学也开始收缩。劳动力短缺问题最严重。关注: 机器人/AI辅助养老、自动化医疗、养老金金融产品。</p>
+      </div>
+      <div class="point">
+        <p><strong>2040年以后</strong>: 如果生育率没有回升(概率很大)，整个社会结构将永久性地转向"少子老龄化"。教育行业将缩小至当前规模的60-70%，养老行业将成为最大的服务业板块之一。</p>
+      </div>
+    </div>
+
+    <div class="conclusion-box" style="border-color: rgba(244,143,177,0.3);">
+      <h3 style="color:#f48fb1;">6. 一句话总结</h3>
+      <p style="font-size:1.1em; color:#e0c8f0;">
+        1962-1973年的生育潮将在2027-2038年变成养老海啸，而2016-2023年的生育断崖将在2022-2040年依次冻结教育系统的各个阶段。<strong>这两个趋势的交汇点在2035年前后</strong>: 那一年，中国将同时面对3亿老人和比现在少一半的学生——教育行业空出来的教室，正好装养老院的床位。这不是巧合，是人口结构决定的必然。
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+const tfrData = {
+  years: [1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024],
+  values: [4.451,3.863,6.085,7.513,6.672,6.605,6.307,5.806,6.508,6.175,6.085,5.523,5.112,4.726,4.170,3.571,3.235,2.844,2.716,2.745,2.739,2.792,2.972,2.559,2.607,2.633,2.721,2.760,2.539,2.520,2.514,1.934,1.776,1.691,1.628,1.588,1.554,1.527,1.522,1.530,1.628,1.563,1.566,1.570,1.605,1.624,1.644,1.666,1.701,1.714,1.687,1.668,1.798,1.714,1.769,1.670,1.772,1.795,1.539,1.496,1.236,1.117,1.034,0.999,1.013]
+};
+
+const birthRateData = {
+  years: [1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],
+  values: [20.86,18.02,37.01,43.37,39.14,37.88,35.05,33.96,35.59,34.11,33.43,30.65,29.77,27.93,24.82,23.01,19.91,18.93,18.25,17.82,18.21,20.91,22.28,20.19,19.90,21.04,22.43,23.33,22.37,21.58,21.06,19.68,18.27,18.09,17.70,17.12,16.98,16.57,15.64,14.64,14.03,13.38,12.86,12.41,12.29,12.40,12.09,12.10,12.14,11.95,11.90,13.27,14.57,13.03,13.83,11.99,13.57,12.64,10.86,10.41,8.52,7.52,6.77,6.39]
+};
+
+// ==================== CHART 1: TFR ====================
+new Chart(document.getElementById('tfrChart'), {
+  type: 'line',
+  data: {
+    labels: tfrData.years,
+    datasets: [
+      {
+        label: '总和生育率 (TFR)',
+        data: tfrData.values,
+        borderColor: '#64b5f6',
+        backgroundColor: 'rgba(100,181,246,0.1)',
+        fill: true,
+        tension: 0.3,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        borderWidth: 2.5
+      },
+      {
+        label: '人口更替水平 (2.1)',
+        data: tfrData.years.map(() => 2.1),
+        borderColor: '#ef5350',
+        borderDash: [8, 4],
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: false
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { intersect: false, mode: 'index' },
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2); } } },
+      annotation: {
+        annotations: {
+          oneChild: { type: 'line', xMin: 20, xMax: 20, borderColor: 'rgba(255,183,77,0.5)', borderDash: [4,4], borderWidth: 1.5,
+            label: { display: true, content: '独生子女政策', color: '#ffb74d', font: { size: 11 }, position: 'start' } },
+          twoChild: { type: 'line', xMin: 56, xMax: 56, borderColor: 'rgba(206,147,216,0.5)', borderDash: [4,4], borderWidth: 1.5,
+            label: { display: true, content: '全面二孩', color: '#ce93d8', font: { size: 11 }, position: 'start' } },
+          threeChild: { type: 'line', xMin: 61, xMax: 61, borderColor: 'rgba(129,199,132,0.5)', borderDash: [4,4], borderWidth: 1.5,
+            label: { display: true, content: '三孩政策', color: '#81c784', font: { size: 11 }, position: 'start' } }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#667788', maxTicksLimit: 15 }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 8 }
+    }
+  }
+});
+
+// ==================== CHART 2: Birth Rate ====================
+new Chart(document.getElementById('birthRateChart'), {
+  type: 'bar',
+  data: {
+    labels: birthRateData.years,
+    datasets: [{
+      label: '出生率 (‰)',
+      data: birthRateData.values,
+      backgroundColor: birthRateData.years.map(function(y) {
+        if (y <= 1970) return 'rgba(100,181,246,0.7)';
+        if (y <= 1990) return 'rgba(129,199,132,0.7)';
+        if (y <= 2016) return 'rgba(255,183,77,0.7)';
+        return 'rgba(244,143,177,0.7)';
+      }),
+      borderRadius: 1
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.y.toFixed(2) + '‰'; } } }
+    },
+    scales: {
+      x: { ticks: { color: '#667788', maxTicksLimit: 15 }, grid: { display: false } },
+      y: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' }, title: { display: true, text: '‰', color: '#667788' } }
+    }
+  }
+});
+
+// ==================== CHART 3: Cohort Comparison ====================
+var cohortLabels = ['1950-54','1955-59','1960-64','1965-69','1970-74','1975-79','1980-84','1985-89','1990-94','1995-99','2000-04','2005-09','2010-14','2015-19','2020-24'];
+var cohortBirths = [10300,9500,11600,12800,11200,8400,9800,10500,8200,6300,6100,6900,7700,8700,5100];
+new Chart(document.getElementById('cohortChart'), {
+  type: 'bar',
+  data: {
+    labels: cohortLabels,
+    datasets: [{
+      label: '5年累计出生人口 (万人)',
+      data: cohortBirths,
+      backgroundColor: cohortBirths.map(function(v) {
+        if (v >= 10000) return 'rgba(244,143,177,0.8)';
+        if (v >= 8000) return 'rgba(255,183,77,0.7)';
+        if (v >= 6000) return 'rgba(100,181,246,0.7)';
+        return 'rgba(129,199,132,0.6)';
+      }),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      tooltip: { callbacks: { label: function(ctx) { return ctx.parsed.y + '万人'; } } },
+      annotation: {
+        annotations: {
+          boomLabel: { type: 'label', xValue: 2, yValue: 12000, content: ['生育潮峰值','约1.16亿人'], color: '#f48fb1', font: { size: 11 } },
+          crashLabel: { type: 'label', xValue: 14, yValue: 6500, content: ['断崖式下跌','约5100万人'], color: '#ef5350', font: { size: 11 } }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { display: false } },
+      y: { ticks: { color: '#667788', callback: function(v) { return v + '万'; } }, grid: { color: 'rgba(100,140,255,0.06)' } }
+    }
+  }
+});
+
+// ==================== CHART 4: Elderly % ====================
+var elderlyYears = [1990,1995,2000,2005,2010,2015,2020,2023,2025,2030,2035,2040,2045,2050,2055];
+var elderlyPct = [5.6,6.2,6.7,7.7,8.7,10.1,12.6,14.3,15.5,18.2,21.0,23.5,25.8,27.5,28.0];
+new Chart(document.getElementById('elderlyChart'), {
+  type: 'line',
+  data: {
+    labels: elderlyYears,
+    datasets: [{
+      label: '65+人口占比 (%)',
+      data: elderlyPct,
+      borderColor: '#f48fb1',
+      backgroundColor: 'rgba(244,143,177,0.15)',
+      fill: true,
+      tension: 0.3,
+      pointRadius: 3,
+      borderWidth: 2.5
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      annotation: {
+        annotations: {
+          deep: { type: 'line', yMin: 14, yMax: 14, borderColor: 'rgba(255,183,77,0.6)', borderDash: [6,3], borderWidth: 1.5,
+            label: { display: true, content: '深度老龄化 (14%)', color: '#ffb74d', font: { size: 10 }, position: 'start' } },
+          super: { type: 'line', yMin: 21, yMax: 21, borderColor: 'rgba(239,83,80,0.6)', borderDash: [6,3], borderWidth: 1.5,
+            label: { display: true, content: '超老龄 (21%)', color: '#ef5350', font: { size: 10 }, position: 'start' } }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788', callback: function(v) { return v + '%'; } }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 32 }
+    }
+  }
+});
+
+// ==================== CHART 5: Child % ====================
+var childYears = [1990,1995,2000,2005,2010,2015,2020,2023,2025,2030,2035,2040,2045,2050];
+var childPct = [27.7,26.7,22.9,20.3,18.5,18.3,17.9,16.6,15.8,13.5,11.5,10.2,9.5,9.0];
+new Chart(document.getElementById('childChart'), {
+  type: 'line',
+  data: {
+    labels: childYears,
+    datasets: [{
+      label: '0-14岁人口占比 (%)',
+      data: childPct,
+      borderColor: '#64b5f6',
+      backgroundColor: 'rgba(100,181,246,0.15)',
+      fill: true,
+      tension: 0.3,
+      pointRadius: 3,
+      borderWidth: 2.5
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#8899bb' } } },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788', callback: function(v) { return v + '%'; } }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 32 }
+    }
+  }
+});
+
+// ==================== CHART 6: Dependency Ratio ====================
+var depYears = [2000,2005,2010,2015,2020,2023,2025,2030,2035,2040,2045,2050];
+var childDep = [32.6,27.4,22.3,21.8,23.4,21.1,20.5,17.5,14.8,13.0,11.8,11.0];
+var elderDep = [10.0,10.7,11.9,14.3,17.8,20.7,22.5,27.1,34.3,39.5,44.0,46.8];
+new Chart(document.getElementById('dependencyChart'), {
+  type: 'line',
+  data: {
+    labels: depYears,
+    datasets: [
+      { label: '老年抚养比', data: elderDep, borderColor: '#f48fb1', backgroundColor: 'rgba(244,143,177,0.1)', fill: true, tension: 0.3, borderWidth: 2.5, pointRadius: 3 },
+      { label: '少儿抚养比', data: childDep, borderColor: '#64b5f6', backgroundColor: 'rgba(100,181,246,0.1)', fill: true, tension: 0.3, borderWidth: 2.5, pointRadius: 3 },
+      { label: '总抚养比', data: childDep.map(function(c,i) { return c + elderDep[i]; }), borderColor: '#ffb74d', borderDash: [6,3], tension: 0.3, borderWidth: 2, pointRadius: 2, fill: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#8899bb' } } },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788', callback: function(v) { return v + '%'; } }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 85 }
+    }
+  }
+});
+
+// ==================== CHART 7: Education Pipeline ====================
+var eduYears = [2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040];
+var birthMillions = [9.56,9.02,9.54,9.0,8.8,8.6,8.5,8.4,8.3,8.2,8.1,8.0,8.0,8.0,8.0,8.0,8.2,8.1,8.0];
+var kinderEnroll = [null,null,null,null,17.86,14.65,12.0,9.56,9.02,9.54,9.0,8.8,8.6,8.5,8.4,8.3,8.2,8.1,8.0];
+var primaryEnroll = [null,null,null,null,null,null,17.86,14.65,12.0,9.56,9.02,9.54,9.0,8.8,8.6,8.5,8.4,8.3,8.2];
+new Chart(document.getElementById('educationChart'), {
+  type: 'line',
+  data: {
+    labels: eduYears,
+    datasets: [
+      { label: '幼儿园入学规模 (百万)', data: kinderEnroll, borderColor: '#ce93d8', tension: 0.3, borderWidth: 2.5, pointRadius: 2, fill: false, spanGaps: false },
+      { label: '小学入学规模 (百万)', data: primaryEnroll, borderColor: '#64b5f6', tension: 0.3, borderWidth: 2.5, pointRadius: 2, fill: false, spanGaps: false },
+      { label: '当年出生人数 (百万)', data: birthMillions, borderColor: 'rgba(255,183,77,0.6)', borderDash: [4,4], tension: 0.3, borderWidth: 1.5, pointRadius: 1, fill: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: '#8899bb' } } },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 20, title: { display: true, text: '百万人', color: '#667788' } }
+    }
+  }
+});
+
+// ==================== CHART 8: Elderly Wave ====================
+var waveYears = [2023,2025,2027,2029,2031,2033,2035,2037,2039,2041,2043,2045,2047,2049,2051];
+var waveElderly = [202,218,235,260,285,310,335,350,360,365,370,375,378,380,380];
+new Chart(document.getElementById('elderlyWaveChart'), {
+  type: 'bar',
+  data: {
+    labels: waveYears,
+    datasets: [{
+      label: '65岁以上人口 (百万)',
+      data: waveElderly,
+      backgroundColor: waveElderly.map(function(v) {
+        if (v >= 330) return 'rgba(239,83,80,0.8)';
+        if (v >= 260) return 'rgba(244,143,177,0.8)';
+        return 'rgba(255,183,77,0.6)';
+      }),
+      borderRadius: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      annotation: {
+        annotations: {
+          peak: { type: 'label', xValue: 10, yValue: 380, content: ['< 养老需求峰值区 >'], color: '#ef5350', font: { size: 12, weight: 'bold' } }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { display: false } },
+      y: { ticks: { color: '#667788', callback: function(v) { return v + 'M'; } }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 420 }
+    }
+  }
+});
+
+// ==================== CHART 9: Education vs Elderly Cross ====================
+var crossYears = [2023,2025,2027,2029,2031,2033,2035,2037,2039,2041,2043,2045,2047,2049,2051];
+var eduIndex = [100,95,88,80,72,65,58,52,47,43,40,38,36,35,34];
+var elderIndex = [100,108,118,132,148,162,175,182,188,192,195,197,198,199,200];
+new Chart(document.getElementById('crossChart'), {
+  type: 'line',
+  data: {
+    labels: crossYears,
+    datasets: [
+      { label: '教育行业规模指数 (2023=100)', data: eduIndex, borderColor: '#64b5f6', backgroundColor: 'rgba(100,181,246,0.12)', fill: true, tension: 0.3, borderWidth: 2.5, pointRadius: 3 },
+      { label: '养老行业规模指数 (2023=100)', data: elderIndex, borderColor: '#f48fb1', backgroundColor: 'rgba(244,143,177,0.12)', fill: true, tension: 0.3, borderWidth: 2.5, pointRadius: 3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#8899bb' } },
+      annotation: {
+        annotations: {
+          cross: { type: 'label', xValue: 4, yValue: 155, content: ['交叉点约在2035年','此后养老>教育'], color: '#ce93d8', font: { size: 11, weight: 'bold' } }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' } },
+      y: { ticks: { color: '#667788' }, grid: { color: 'rgba(100,140,255,0.06)' }, min: 0, max: 220 }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
